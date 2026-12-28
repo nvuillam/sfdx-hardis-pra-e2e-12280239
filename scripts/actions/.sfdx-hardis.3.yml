@@ -1,0 +1,34 @@
+commandsPreDeploy:
+  - id: 92fa7f5d-608b-466e-9e15-b83fdfaa4667
+    label: PRA pre command
+    type: command
+    command: if grep -q https://git.pra.example.com force-app/main/default/labels/CustomLabels.labels-meta.xml; then echo PRA_PRE_SEES_GIT""_VALUE; else echo PRA_PRE_SEES_REPLACED""_VALUE; fi
+    context: all
+    allowFailure: false
+    runOnlyOnceByOrg: true
+commandsPostDeploy:
+  - id: 594fff7d-256f-407e-b723-ab39b2362ecd
+    label: PRA post command
+    type: command
+    command: if grep -q https://git.pra.example.com force-app/main/default/labels/CustomLabels.labels-meta.xml; then echo PRA_POST_SEES_GIT""_VALUE; else echo PRA_POST_SEES_REPLACED""_VALUE; fi
+    context: process-deployment-only
+    allowFailure: false
+    runOnlyOnceByOrg: true
+  - id: ce8ca89f-c20a-4069-b50f-0975b90062ad
+    label: PRA apex account
+    type: apex
+    command: ""
+    context: process-deployment-only
+    parameters:
+      apexScript: scripts/apex/pra-account.apex
+    allowFailure: false
+    runOnlyOnceByOrg: true
+  - id: a498d98e-d4fb-412f-9385-187f6646da14
+    label: PRA manual check
+    type: manual
+    command: ""
+    context: process-deployment-only
+    parameters:
+      instructions: Read the PRA_Endpoint label of the org
+    allowFailure: false
+    runOnlyOnceByOrg: true
